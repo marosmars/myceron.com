@@ -225,8 +225,8 @@ export default function HomePage() {
                   </filter>
                 </defs>
 
-                {/* Connection lines between spores */}
-                <g filter="url(#glow)">
+                {/* Connection lines between spores - disable glow filter on mobile for performance */}
+                <g filter={isMobile ? undefined : "url(#glow)"}>
                   {connections.map(([fromId, toId], i) => {
                     const from = getSpore(fromId);
                     const to = getSpore(toId);
@@ -286,10 +286,36 @@ export default function HomePage() {
                 const activeOpacity = 0.6;
                 const displaySize = spore.size * 2.5 * sizeScale; // Scale based on screen size
 
+                // Simplified animation for mobile (no box-shadow animation - very expensive)
+                const mobileAnimate = {
+                  scale: [0.5, 0.5, 1.2, 1, 0.6, 0.5],
+                  opacity: [baseOpacity, baseOpacity, activeOpacity, activeOpacity * 0.8, baseOpacity * 1.1, baseOpacity],
+                };
+                const mobileTimes = [0, 0.1, 0.2, fadeStartRatio, 0.9, 1];
+
+                // Full animation for desktop
+                const desktopAnimate = {
+                  scale: [0.5, 0.5, 1.3, 1.15, 1.3, 1.15, 1.3, 1, 0.6, 0.5],
+                  opacity: [baseOpacity, baseOpacity, activeOpacity, activeOpacity * 0.9, activeOpacity, activeOpacity * 0.9, activeOpacity, activeOpacity * 0.8, baseOpacity * 1.1, baseOpacity],
+                  boxShadow: [
+                    `0 0 ${displaySize * 0.3}px rgba(99,102,241,0.2)`,
+                    `0 0 ${displaySize * 0.3}px rgba(99,102,241,0.2)`,
+                    `0 0 ${displaySize}px rgba(129,140,248,0.6), 0 0 ${displaySize * 2}px rgba(99,102,241,0.3)`,
+                    `0 0 ${displaySize * 0.7}px rgba(129,140,248,0.45), 0 0 ${displaySize * 1.5}px rgba(99,102,241,0.2)`,
+                    `0 0 ${displaySize}px rgba(129,140,248,0.6), 0 0 ${displaySize * 2}px rgba(99,102,241,0.3)`,
+                    `0 0 ${displaySize * 0.7}px rgba(129,140,248,0.45), 0 0 ${displaySize * 1.5}px rgba(99,102,241,0.2)`,
+                    `0 0 ${displaySize}px rgba(129,140,248,0.6), 0 0 ${displaySize * 2}px rgba(99,102,241,0.3)`,
+                    `0 0 ${displaySize * 0.5}px rgba(129,140,248,0.35)`,
+                    `0 0 ${displaySize * 0.3}px rgba(99,102,241,0.25)`,
+                    `0 0 ${displaySize * 0.3}px rgba(99,102,241,0.2)`,
+                  ],
+                };
+                const desktopTimes = [0, 0.08, 0.15, 0.25, 0.35, 0.45, fadeStartRatio, 0.75, 0.9, 1];
+
                 return (
                   <motion.div
                     key={`spore-${spore.id}`}
-                    className="absolute rounded-full"
+                    className="absolute rounded-full will-change-transform"
                     style={{
                       left: `${spore.x}%`,
                       top: `${spore.y}%`,
@@ -298,29 +324,15 @@ export default function HomePage() {
                       marginLeft: -displaySize / 2,
                       marginTop: -displaySize / 2,
                       background: `radial-gradient(circle, rgba(99,102,241,0.8) 0%, rgba(67,56,202,0.4) 50%, transparent 75%)`,
+                      boxShadow: isMobile ? `0 0 ${displaySize * 0.5}px rgba(99,102,241,0.3)` : undefined,
                       zIndex: 6,
                     }}
-                    animate={{
-                      scale: [0.5, 0.5, 1.3, 1.15, 1.3, 1.15, 1.3, 1, 0.6, 0.5],
-                      opacity: [baseOpacity, baseOpacity, activeOpacity, activeOpacity * 0.9, activeOpacity, activeOpacity * 0.9, activeOpacity, activeOpacity * 0.8, baseOpacity * 1.1, baseOpacity],
-                      boxShadow: [
-                        `0 0 ${displaySize * 0.3}px rgba(99,102,241,0.2)`,
-                        `0 0 ${displaySize * 0.3}px rgba(99,102,241,0.2)`,
-                        `0 0 ${displaySize}px rgba(129,140,248,0.6), 0 0 ${displaySize * 2}px rgba(99,102,241,0.3)`,
-                        `0 0 ${displaySize * 0.7}px rgba(129,140,248,0.45), 0 0 ${displaySize * 1.5}px rgba(99,102,241,0.2)`,
-                        `0 0 ${displaySize}px rgba(129,140,248,0.6), 0 0 ${displaySize * 2}px rgba(99,102,241,0.3)`,
-                        `0 0 ${displaySize * 0.7}px rgba(129,140,248,0.45), 0 0 ${displaySize * 1.5}px rgba(99,102,241,0.2)`,
-                        `0 0 ${displaySize}px rgba(129,140,248,0.6), 0 0 ${displaySize * 2}px rgba(99,102,241,0.3)`,
-                        `0 0 ${displaySize * 0.5}px rgba(129,140,248,0.35)`,
-                        `0 0 ${displaySize * 0.3}px rgba(99,102,241,0.25)`,
-                        `0 0 ${displaySize * 0.3}px rgba(99,102,241,0.2)`,
-                      ],
-                    }}
+                    animate={isMobile ? mobileAnimate : desktopAnimate}
                     transition={{
                       duration: totalDuration,
                       repeat: Infinity,
                       ease: "easeInOut",
-                      times: [0, 0.08, 0.15, 0.25, 0.35, 0.45, fadeStartRatio, 0.75, 0.9, 1],
+                      times: isMobile ? mobileTimes : desktopTimes,
                       delay: sporeDelay,
                     }}
                   />
