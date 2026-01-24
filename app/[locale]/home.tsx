@@ -64,28 +64,28 @@ export default function HomePage() {
   return (
     <div className="relative min-h-screen bg-[#0a0a0f] overflow-x-hidden">
       {/* Mycelium-inspired background */}
-      <div className="fixed inset-0 z-0 overflow-hidden">
+      <div className="fixed inset-0 z-0 overflow-hidden" style={{ height: '100lvh', minHeight: '100%' }}>
         {/* Base dark gradient with earthy undertones */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_#1a1a2e_0%,_#0d0d12_40%,_#080808_100%)]" />
 
         {/* Glowing orbs - blue/indigo theme */}
-        <div className="absolute -top-20 left-1/3 w-[500px] h-[500px] md:w-[800px] md:h-[600px] bg-indigo-600/25 rounded-full blur-[150px] animate-pulse-glow" />
+        <div className="absolute -top-20 left-1/3 w-[500px] h-[500px] md:w-[800px] md:h-[600px] bg-indigo-600/25 rounded-full blur-[150px] animate-pulse-glow will-change-transform" style={{ transform: 'translateZ(0)' }} />
         <div
-          className="absolute top-1/3 -right-20 w-[400px] h-[400px] bg-blue-500/20 rounded-full blur-[120px] animate-pulse-glow"
-          style={{ animationDelay: "2s" }}
+          className="absolute top-1/3 -right-20 w-[400px] h-[400px] bg-blue-500/20 rounded-full blur-[120px] animate-pulse-glow will-change-transform"
+          style={{ animationDelay: "2s", transform: 'translateZ(0)' }}
         />
         <div
-          className="absolute bottom-0 left-0 w-[600px] h-[400px] bg-violet-600/15 rounded-full blur-[100px] animate-pulse-glow"
-          style={{ animationDelay: "4s" }}
+          className="absolute bottom-0 left-0 w-[600px] h-[400px] bg-violet-600/15 rounded-full blur-[100px] animate-pulse-glow will-change-transform"
+          style={{ animationDelay: "4s", transform: 'translateZ(0)' }}
         />
         <div
-          className="hidden md:block absolute top-1/2 left-1/4 w-[300px] h-[300px] bg-indigo-500/15 rounded-full blur-[80px] animate-pulse-glow"
-          style={{ animationDelay: "3s" }}
+          className="hidden md:block absolute top-1/2 left-1/4 w-[300px] h-[300px] bg-indigo-500/15 rounded-full blur-[80px] animate-pulse-glow will-change-transform"
+          style={{ animationDelay: "3s", transform: 'translateZ(0)' }}
         />
 
         {/* World Map Outline - Terra theme */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-visible" style={{ zIndex: 4 }}>
-          <div className="w-[140vmax] h-[140vmax] opacity-[0.5]">
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-visible will-change-transform" style={{ zIndex: 4 }}>
+          <div className="w-[200vw] h-[200vw] md:w-[140vw] md:h-[140vw] opacity-[0.5]" style={{ transform: 'translateZ(0)' }}>
             <ComposableMap
               projection="geoOrthographic"
               projectionConfig={{
@@ -118,7 +118,7 @@ export default function HomePage() {
           const centerX = 50;
           const centerY = 50;
           // Radii scale based on screen size - larger and further apart on big screens
-          const scale = isLargeScreen ? 1.6 : isMobile ? 0.8 : 1;
+          const scale = isLargeScreen ? 1.6 : isMobile ? 1.5 : 1;
           const r1 = 5 * scale;   // Inner shell radius
           const r2 = 11 * scale;  // Middle shell radius
           const r3 = 17 * scale;  // Outer shell radius (near globe edge)
@@ -210,8 +210,8 @@ export default function HomePage() {
           return (
             <>
               <svg
-                className="absolute inset-0 w-full h-full pointer-events-none"
-                style={{ zIndex: 5 }}
+                className="absolute inset-0 w-full h-full pointer-events-none will-change-transform"
+                style={{ zIndex: 5, transform: 'translateZ(0)' }}
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
               >
