@@ -3,6 +3,8 @@
 import { Image } from "@heroui/image";
 import { Link } from "@heroui/link";
 import { motion } from "framer-motion";
+import { ComposableMap, Geographies, Geography } from "react-simple-maps";
+import { useEffect, useState } from "react";
 
 // Animation variants
 const fadeInUp = {
@@ -42,7 +44,23 @@ const scaleIn = {
   },
 };
 
+// World map GeoJSON URL
+const geoUrl = "https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json";
+
 export default function HomePage() {
+  const [isMobile, setIsMobile] = useState(false);
+  const [isLargeScreen, setIsLargeScreen] = useState(false);
+
+  useEffect(() => {
+    const checkScreenSize = () => {
+      setIsMobile(window.innerWidth < 768);
+      setIsLargeScreen(window.innerWidth >= 1280);
+    };
+    checkScreenSize();
+    window.addEventListener("resize", checkScreenSize);
+    return () => window.removeEventListener("resize", checkScreenSize);
+  }, []);
+
   return (
     <div className="relative min-h-screen bg-[#0a0a0f] overflow-x-hidden">
       {/* Mycelium-inspired background */}
@@ -65,75 +83,123 @@ export default function HomePage() {
           style={{ animationDelay: "3s" }}
         />
 
+        {/* World Map Outline - Terra theme */}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-visible" style={{ zIndex: 4 }}>
+          <div className="w-[140vmax] h-[140vmax] opacity-[0.5]">
+            <ComposableMap
+              projection="geoOrthographic"
+              projectionConfig={{
+                rotate: [-19, -48.5, 0],  // Centered on Slovakia
+                scale: 350,
+              }}
+              style={{ width: "100%", height: "100%" }}
+            >
+              <Geographies geography={geoUrl}>
+                {({ geographies }) =>
+                  geographies.map((geo) => (
+                    <Geography
+                      key={geo.rsmKey}
+                      geography={geo}
+                      fill="none"
+                      stroke="#0ea5e9"
+                      strokeWidth={0.3}
+                    />
+                  ))
+                }
+              </Geographies>
+            </ComposableMap>
+          </div>
+        </div>
+
         {/* Mycelium Network - Spores connected by growing lines */}
         {(() => {
-          // Define spore positions with wave number - organic, asymmetric placement
-          const spores = [
-            { id: 0, x: 48, y: 52, size: 12, wave: 0 },   // Center (slightly off-center)
-            // Wave 1: scattered close neighbors
-            { id: 1, x: 38, y: 44, size: 9, wave: 1 },
-            { id: 2, x: 55, y: 38, size: 10, wave: 1 },
-            { id: 3, x: 62, y: 58, size: 8, wave: 1 },
-            // Wave 2: further out, irregular spacing
-            { id: 4, x: 28, y: 35, size: 9, wave: 2 },
-            { id: 5, x: 44, y: 24, size: 8, wave: 2 },
-            { id: 6, x: 68, y: 32, size: 10, wave: 2 },
-            { id: 7, x: 78, y: 52, size: 8, wave: 2 },
-            { id: 8, x: 72, y: 72, size: 9, wave: 2 },
-            { id: 9, x: 52, y: 68, size: 8, wave: 2 },
-            { id: 10, x: 32, y: 62, size: 9, wave: 2 },
-            // Wave 3: outer scattered nodes + edge nodes
-            { id: 11, x: 15, y: 28, size: 7, wave: 3 },
-            { id: 12, x: 32, y: 12, size: 8, wave: 3 },
-            { id: 13, x: 58, y: 8, size: 7, wave: 3 },
-            { id: 14, x: 82, y: 22, size: 8, wave: 3 },
-            { id: 15, x: 92, y: 48, size: 7, wave: 3 },
-            { id: 16, x: 88, y: 75, size: 8, wave: 3 },
-            { id: 17, x: 65, y: 88, size: 7, wave: 3 },
-            { id: 18, x: 38, y: 85, size: 8, wave: 3 },
-            { id: 19, x: 18, y: 72, size: 7, wave: 3 },
-            { id: 20, x: 8, y: 45, size: 8, wave: 3 },
-            // Wave 4: edge spores
-            { id: 21, x: 3, y: 18, size: 6, wave: 4 },
-            { id: 22, x: 18, y: 5, size: 7, wave: 4 },
-            { id: 23, x: 45, y: 2, size: 6, wave: 4 },
-            { id: 24, x: 75, y: 4, size: 7, wave: 4 },
-            { id: 25, x: 95, y: 15, size: 6, wave: 4 },
-            { id: 26, x: 98, y: 38, size: 7, wave: 4 },
-            { id: 27, x: 97, y: 65, size: 6, wave: 4 },
-            { id: 28, x: 95, y: 88, size: 7, wave: 4 },
-            { id: 29, x: 78, y: 96, size: 6, wave: 4 },
-            { id: 30, x: 52, y: 98, size: 7, wave: 4 },
-            { id: 31, x: 25, y: 95, size: 6, wave: 4 },
-            { id: 32, x: 5, y: 85, size: 7, wave: 4 },
-            { id: 33, x: 2, y: 58, size: 6, wave: 4 },
+          // Globe-shaped spore arrangement - terra (earth) theme
+          // Spores positioned within the globe boundaries
+          const centerX = 50;
+          const centerY = 50;
+          // Radii scale based on screen size - larger and further apart on big screens
+          const scale = isLargeScreen ? 1.6 : isMobile ? 0.8 : 1;
+          const r1 = 5 * scale;   // Inner shell radius
+          const r2 = 11 * scale;  // Middle shell radius
+          const r3 = 17 * scale;  // Outer shell radius (near globe edge)
+          const r4 = 22 * scale;  // Outermost (still within globe)
+          // Spore size multiplier
+          const sizeScale = isLargeScreen ? 1.8 : isMobile ? 0.5 : 1;
+
+          const allSpores = [
+            // Core - center of the globe
+            { id: 0, x: centerX, y: centerY, size: 14, wave: 0 },
+            // Inner shell - close to center, larger (front of globe)
+            { id: 1, x: centerX - r1 * 1.2, y: centerY - r1, size: 11, wave: 1 },
+            { id: 2, x: centerX + r1, y: centerY - r1 * 1.3, size: 12, wave: 1 },
+            { id: 3, x: centerX + r1 * 1.4, y: centerY + r1 * 0.8, size: 11, wave: 1 },
+            { id: 4, x: centerX - r1 * 0.9, y: centerY + r1 * 1.4, size: 10, wave: 1 },
+            // Middle shell - globe surface
+            { id: 5, x: centerX - r2 * 1.2, y: centerY - r2 * 0.8, size: 9, wave: 2 },
+            { id: 6, x: centerX - r2 * 0.3, y: centerY - r2 * 1.2, size: 10, wave: 2 },
+            { id: 7, x: centerX + r2 * 0.8, y: centerY - r2 * 1.1, size: 9, wave: 2 },
+            { id: 8, x: centerX + r2 * 1.3, y: centerY - r2 * 0.3, size: 10, wave: 2 },
+            { id: 9, x: centerX + r2 * 1.2, y: centerY + r2 * 0.8, size: 9, wave: 2 },
+            { id: 10, x: centerX + r2 * 0.4, y: centerY + r2 * 1.2, size: 10, wave: 2 },
+            { id: 11, x: centerX - r2 * 0.7, y: centerY + r2 * 1.15, size: 9, wave: 2 },
+            { id: 12, x: centerX - r2 * 1.35, y: centerY + r2 * 0.4, size: 9, wave: 2 },
+            // Outer shell - edge of globe (appears smaller/further)
+            { id: 13, x: centerX - r3 * 1.2, y: centerY - r3 * 0.75, size: 7, wave: 3 },
+            { id: 14, x: centerX - r3 * 0.5, y: centerY - r3 * 1.1, size: 7, wave: 3 },
+            { id: 15, x: centerX + r3 * 0.35, y: centerY - r3 * 1.2, size: 8, wave: 3 },
+            { id: 16, x: centerX + r3 * 1.05, y: centerY - r3 * 0.75, size: 7, wave: 3 },
+            { id: 17, x: centerX + r3 * 1.3, y: centerY - r3 * 0.1, size: 7, wave: 3 },
+            { id: 18, x: centerX + r3 * 1.2, y: centerY + r3 * 0.7, size: 8, wave: 3 },
+            { id: 19, x: centerX + r3 * 0.7, y: centerY + r3 * 1.15, size: 7, wave: 3 },
+            { id: 20, x: centerX - r3 * 0.15, y: centerY + r3 * 1.25, size: 7, wave: 3 },
+            { id: 21, x: centerX - r3 * 0.85, y: centerY + r3 * 1.05, size: 8, wave: 3 },
+            { id: 22, x: centerX - r3 * 1.3, y: centerY + r3 * 0.4, size: 7, wave: 3 },
+            { id: 23, x: centerX - r3 * 1.4, y: centerY - r3 * 0.25, size: 7, wave: 3 },
+            // Atmosphere - faint outer glow extending beyond globe
+            { id: 24, x: centerX - r4 * 1.2, y: centerY - r4 * 0.7, size: 5, wave: 4 },
+            { id: 25, x: centerX - r4 * 0.25, y: centerY - r4 * 1.15, size: 5, wave: 4 },
+            { id: 26, x: centerX + r4 * 0.65, y: centerY - r4 * 1.1, size: 6, wave: 4 },
+            { id: 27, x: centerX + r4 * 1.25, y: centerY - r4 * 0.4, size: 5, wave: 4 },
+            { id: 28, x: centerX + r4 * 1.3, y: centerY + r4 * 0.45, size: 5, wave: 4 },
+            { id: 29, x: centerX + r4 * 0.8, y: centerY + r4 * 1.15, size: 6, wave: 4 },
+            { id: 30, x: centerX - r4 * 0.4, y: centerY + r4 * 1.25, size: 5, wave: 4 },
+            { id: 31, x: centerX - r4 * 1.1, y: centerY + r4 * 0.85, size: 5, wave: 4 },
+            { id: 32, x: centerX - r4 * 1.4, y: centerY, size: 5, wave: 4 },
           ];
 
-          // Connections: organic network growth from center outward
-          const connections = [
-            // Wave 0 -> Wave 1 (center to close neighbors)
-            [0, 1], [0, 2], [0, 3],
-            // Wave 1 -> Wave 1 (some interconnections)
-            [1, 2], [2, 3],
-            // Wave 1 -> Wave 2 (spreading outward)
-            [1, 4], [1, 5], [2, 5], [2, 6],
-            [3, 7], [3, 8], [3, 9],
-            [1, 10],
-            // Wave 2 -> Wave 2 (lateral connections)
-            [4, 5], [6, 7], [8, 9], [9, 10], [10, 4],
-            // Wave 2 -> Wave 3 (reaching edges)
-            [4, 11], [4, 20], [5, 12], [5, 13],
-            [6, 13], [6, 14], [7, 14], [7, 15],
-            [8, 15], [8, 16], [8, 17],
-            [9, 17], [9, 18], [10, 18], [10, 19],
-            [11, 20],
-            // Wave 3 -> Wave 4 (to screen edges)
-            [11, 21], [12, 22], [12, 23], [13, 23], [13, 24],
-            [14, 24], [14, 25], [15, 26], [15, 27],
-            [16, 27], [16, 28], [17, 28], [17, 29],
-            [18, 30], [18, 31], [19, 31], [19, 32],
-            [20, 32], [20, 33], [11, 21],
+          // Filter spores for mobile - only show waves 0-2 (core, inner, middle)
+          const maxWave = isMobile ? 2 : 4;
+          const spores = allSpores.filter(s => s.wave <= maxWave);
+          const sporeIds = new Set(spores.map(s => s.id));
+
+          // Connections: network wrapping around the globe
+          const allConnections: [number, number][] = [
+            // Core to inner shell
+            [0, 1], [0, 2], [0, 3], [0, 4],
+            // Inner shell connections (equator-like)
+            [1, 2], [2, 3], [3, 4], [4, 1],
+            // Inner to middle shell
+            [1, 5], [1, 6], [2, 6], [2, 7], [2, 8],
+            [3, 8], [3, 9], [3, 10], [4, 10], [4, 11], [4, 12], [1, 12],
+            // Middle shell connections (latitude lines)
+            [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 5],
+            // Middle to outer shell
+            [5, 13], [5, 23], [6, 13], [6, 14], [7, 14], [7, 15], [7, 16],
+            [8, 16], [8, 17], [9, 17], [9, 18], [10, 18], [10, 19], [10, 20],
+            [11, 20], [11, 21], [12, 21], [12, 22], [12, 23],
+            // Outer shell connections (globe outline)
+            [13, 14], [14, 15], [15, 16], [16, 17], [17, 18], [18, 19],
+            [19, 20], [20, 21], [21, 22], [22, 23], [23, 13],
+            // Outer to atmosphere
+            [13, 24], [14, 25], [15, 25], [15, 26], [16, 26], [16, 27],
+            [17, 27], [18, 28], [19, 28], [19, 29], [20, 29], [20, 30],
+            [21, 30], [21, 31], [22, 31], [23, 32], [13, 24],
           ];
+
+          // Filter connections to only include visible spores
+          const connections = allConnections.filter(
+            ([from, to]) => sporeIds.has(from) && sporeIds.has(to)
+          );
 
           const getSpore = (id: number) => spores.find(s => s.id === id)!;
 
@@ -218,7 +284,7 @@ export default function HomePage() {
                 // Spore visibility - always visible, glows when connected
                 const baseOpacity = 0.35 - spore.wave * 0.05;
                 const activeOpacity = 0.6;
-                const displaySize = spore.size * 2.5; // Much larger base size
+                const displaySize = spore.size * 2.5 * sizeScale; // Scale based on screen size
 
                 return (
                   <motion.div
@@ -283,19 +349,11 @@ export default function HomePage() {
           >
             {/* Logo */}
             <motion.div
-              className="flex flex-row items-end justify-center mb-6 md:mb-8"
+              className="flex flex-row items-center justify-center mb-6 md:mb-8"
               variants={scaleIn}
             >
-              <div className="relative">
-                <Image
-                  alt="Myceron Logo"
-                  className="min-w-20 max-w-20 md:min-w-32 md:max-w-32 lg:min-w-40 lg:max-w-40 h-auto"
-                  src="/myceron_favico2_crop_transp.png"
-                />
-                <div className="absolute inset-0 bg-indigo-500/20 blur-3xl rounded-full -z-10 scale-150" />
-              </div>
-              <span className="font-mono tracking-[.12em] md:tracking-[.18em] text-3xl md:text-5xl lg:text-6xl font-extrabold mb-2 md:mb-3 lg:mb-5 ml-[-2px] md:ml-[-4px] text-white">
-                yceron
+              <span className="font-mono tracking-[.12em] md:tracking-[.18em] text-4xl md:text-6xl lg:text-7xl font-extrabold text-white">
+                Myceron
               </span>
             </motion.div>
 
@@ -572,16 +630,9 @@ export default function HomePage() {
                 className="flex flex-col items-center md:items-start gap-3"
                 variants={fadeInUp}
               >
-                <div className="flex items-end">
-                  <Image
-                    alt="Myceron Logo"
-                    className="w-7 h-auto"
-                    src="/myceron_favico2_crop_transp.png"
-                  />
-                  <span className="font-mono text-base font-bold ml-[-1px] text-white">
-                    yceron
-                  </span>
-                </div>
+                <span className="font-mono text-base font-bold text-white">
+                  Myceron
+                </span>
                 <p className="font-mono text-xs text-slate-600">
                   &copy; {new Date().getFullYear()} Myceron. All rights
                   reserved.
