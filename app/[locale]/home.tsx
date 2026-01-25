@@ -64,7 +64,7 @@ export default function HomePage() {
   return (
     <div className="relative min-h-screen bg-[#0a0a0f] overflow-x-hidden">
       {/* Mycelium-inspired background */}
-      <div className="fixed inset-0 z-0 overflow-hidden" style={{ height: '100lvh', minHeight: '100%' }}>
+      <div className="fixed inset-0 z-0 overflow-hidden">
         {/* Base dark gradient with earthy undertones */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_#1a1a2e_0%,_#0d0d12_40%,_#080808_100%)]" />
 
