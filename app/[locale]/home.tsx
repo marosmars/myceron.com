@@ -1,7 +1,5 @@
 "use client";
 
-import { Image } from "@heroui/image";
-import { Link } from "@heroui/link";
 import { motion } from "framer-motion";
 import { ComposableMap, Geographies, Geography } from "react-simple-maps";
 import { useEffect, useState } from "react";
@@ -12,7 +10,7 @@ const fadeInUp = {
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const },
   },
 };
 
@@ -40,12 +38,29 @@ const scaleIn = {
   visible: {
     opacity: 1,
     scale: 1,
-    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const },
   },
 };
 
 // World map GeoJSON URL
 const geoUrl = "https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json";
+
+/*
+ * One palette, indexed by how far a node sits from the core: violet-indigo in
+ * the middle, cooling through blue to cyan at the rim. The globe outline is
+ * drawn in the same cyan, so the map reads as the outermost shell of the
+ * network rather than an unrelated graphic.
+ */
+const LINK_COLORS = ["#6366f1", "#4f46e5", "#3b82f6", "#0ea5e9", "#06b6d4"];
+const PACKET_COLORS = ["#c7d2fe", "#a5b4fc", "#93c5fd", "#7dd3fc", "#67e8f9"];
+// [core, halo] per shell.
+const NODE_COLORS: [string, string][] = [
+  ["rgba(165,180,252,0.95)", "rgba(99,102,241,0.45)"],
+  ["rgba(129,140,248,0.9)", "rgba(79,70,229,0.4)"],
+  ["rgba(96,165,250,0.85)", "rgba(59,130,246,0.35)"],
+  ["rgba(56,189,248,0.8)", "rgba(14,165,233,0.3)"],
+  ["rgba(103,232,249,0.75)", "rgba(6,182,212,0.25)"],
+];
 
 export default function HomePage() {
   const [isMobile, setIsMobile] = useState(false);
@@ -65,27 +80,64 @@ export default function HomePage() {
     <div className="relative min-h-screen bg-[#0a0a0f] overflow-x-hidden">
       {/* Mycelium-inspired background */}
       <div className="fixed inset-0 z-0 overflow-hidden">
-        {/* Base dark gradient with earthy undertones */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_#1a1a2e_0%,_#0d0d12_40%,_#080808_100%)]" />
+        {/* Base gradient. Cooler and deeper than a flat black so the indigo
+            core and the cyan rim both have somewhere to sit. */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_#161a35_0%,_#0b0d1a_45%,_#06070d_100%)]" />
 
-        {/* Glowing orbs - blue/indigo theme */}
-        <div className="absolute -top-20 left-1/3 w-[500px] h-[500px] md:w-[800px] md:h-[600px] bg-indigo-600/25 rounded-full blur-[150px] animate-pulse-glow will-change-transform" style={{ transform: 'translateZ(0)' }} />
+        {/* Ambient orbs: indigo overhead, sky on the right, cyan pooling at the
+            bottom - the same core-to-rim ramp as the network. Sized in vw so a
+            phone gets the same composition rather than a crop of it. */}
         <div
-          className="absolute top-1/3 -right-20 w-[400px] h-[400px] bg-blue-500/20 rounded-full blur-[120px] animate-pulse-glow will-change-transform"
-          style={{ animationDelay: "2s", transform: 'translateZ(0)' }}
+          className="orb orb-a"
+          style={{
+            top: "-28vw",
+            left: "6%",
+            width: "min(115vw, 1000px)",
+            height: "min(115vw, 1000px)",
+            background:
+              "radial-gradient(circle at 50% 50%, rgba(99,102,241,0.30) 0%, rgba(79,70,229,0.16) 32%, rgba(49,46,129,0.05) 58%, transparent 75%)",
+          }}
         />
         <div
-          className="absolute bottom-0 left-0 w-[600px] h-[400px] bg-violet-600/15 rounded-full blur-[100px] animate-pulse-glow will-change-transform"
-          style={{ animationDelay: "4s", transform: 'translateZ(0)' }}
+          className="orb orb-b"
+          style={{
+            top: "18%",
+            right: "-26vw",
+            width: "min(95vw, 820px)",
+            height: "min(95vw, 820px)",
+            background:
+              "radial-gradient(circle at 50% 50%, rgba(14,165,233,0.22) 0%, rgba(2,132,199,0.11) 35%, transparent 72%)",
+          }}
         />
         <div
-          className="hidden md:block absolute top-1/2 left-1/4 w-[300px] h-[300px] bg-indigo-500/15 rounded-full blur-[80px] animate-pulse-glow will-change-transform"
-          style={{ animationDelay: "3s", transform: 'translateZ(0)' }}
+          className="orb orb-c"
+          style={{
+            bottom: "-30vw",
+            left: "-18vw",
+            width: "min(110vw, 950px)",
+            height: "min(110vw, 950px)",
+            background:
+              "radial-gradient(circle at 50% 50%, rgba(6,182,212,0.18) 0%, rgba(8,145,178,0.09) 38%, transparent 74%)",
+          }}
+        />
+        {/* A warmer violet, desktop only: it fills the gap between the indigo
+            and cyan orbs that only opens up on a wide viewport. */}
+        <div
+          className="orb orb-b hidden md:block"
+          style={{
+            top: "42%",
+            left: "12%",
+            width: "min(60vw, 560px)",
+            height: "min(60vw, 560px)",
+            animationDelay: "-12s",
+            background:
+              "radial-gradient(circle at 50% 50%, rgba(139,92,246,0.16) 0%, rgba(109,40,217,0.08) 40%, transparent 72%)",
+          }}
         />
 
         {/* World Map Outline - Terra theme */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-visible will-change-transform" style={{ zIndex: 4 }}>
-          <div className="w-[200vw] h-[200vw] md:w-[140vw] md:h-[140vw] opacity-[0.5]" style={{ transform: 'translateZ(0)' }}>
+          <div className="w-[200vw] h-[200vw] md:w-[140vw] md:h-[140vw] opacity-[0.45]" style={{ transform: 'translateZ(0)' }}>
             <ComposableMap
               projection="geoOrthographic"
               projectionConfig={{
@@ -101,7 +153,7 @@ export default function HomePage() {
                       key={geo.rsmKey}
                       geography={geo}
                       fill="none"
-                      stroke="#0ea5e9"
+                      stroke="#38bdf8"
                       strokeWidth={0.3}
                     />
                   ))
@@ -203,9 +255,11 @@ export default function HomePage() {
 
           const getSpore = (id: number) => spores.find(s => s.id === id)!;
 
-          // Timing: slower growth, total cycle 24s
-          const waveDelay = 3; // seconds between waves (slower)
-          const totalDuration = 24; // total cycle duration
+          // The network is drawn once on load (wave by wave, outward) and then
+          // stays up: what animates afterwards is traffic on it, not the
+          // network itself. The old version erased and regrew everything on a
+          // 24s loop, which left the hero empty for part of every cycle.
+          const waveDelay = 0.45; // stagger between shells during the initial draw
 
           return (
             <>
@@ -225,7 +279,9 @@ export default function HomePage() {
                   </filter>
                 </defs>
 
-                {/* Connection lines between spores - disable glow filter on mobile for performance */}
+                {/* Links, then the packets travelling along them. Both layers
+                    skip the glow filter on mobile - it is the single most
+                    expensive thing on this page. */}
                 <g filter={isMobile ? undefined : "url(#glow)"}>
                   {connections.map(([fromId, toId], i) => {
                     const from = getSpore(fromId);
@@ -236,81 +292,91 @@ export default function HomePage() {
                     const offsetY = (((seed + 5) % 10 / 10) - 0.5) * 5;
                     const midX = (from.x + to.x) / 2 + offsetX;
                     const midY = (from.y + to.y) / 2 + offsetY;
+                    const d = `M ${from.x} ${from.y} Q ${midX} ${midY} ${to.x} ${to.y}`;
 
-                    // Connection starts growing when source spore's wave completes
-                    const connectionDelay = from.wave * waveDelay + (i % 4) * 0.2;
-                    // Fade from center outward
-                    const fadeStartRatio = 0.55 + from.wave * 0.05;
+                    // Depth decides the colour: indigo in the core, cyan at the rim.
+                    const depth = Math.max(from.wave, to.wave);
                     // Varying width and opacity - outer connections much less visible
-                    const baseWidth = 0.1 - from.wave * 0.02;
+                    const baseWidth = 0.1 - depth * 0.02;
                     const widthVariation = ((i * 7) % 5) * 0.008;
                     const strokeW = Math.max(0.02, baseWidth + widthVariation);
-                    const lineBaseOpacity = 0.25 - from.wave * 0.05;
+                    const lineBaseOpacity = 0.22 - depth * 0.04;
                     const opacityVariation = ((i * 3) % 4) * 0.02;
                     const maxOpacity = Math.max(0.05, lineBaseOpacity + opacityVariation);
 
+                    // One-time draw, staggered outward from the core.
+                    const drawDelay = depth * waveDelay + (i % 4) * 0.08;
+
+                    // Not every link carries traffic, and mobile carries less:
+                    // a packet is an extra animated path each.
+                    const carriesPacket = isMobile ? i % 4 === 0 : i % 2 === 0;
+                    const packetDuration = 3.2 + (i % 5) * 0.6;
+                    const packetDelay = drawDelay + 1.2 + (i % 7) * 0.9;
+
                     return (
-                      <motion.path
-                        key={`conn-${i}`}
-                        d={`M ${from.x} ${from.y} Q ${midX} ${midY} ${to.x} ${to.y}`}
-                        stroke={i % 3 === 0 ? "#4338ca" : i % 3 === 1 ? "#6366f1" : "#3730a3"}
-                        strokeWidth={strokeW}
-                        fill="none"
-                        strokeLinecap="round"
-                        initial={{ pathLength: 0, opacity: 0 }}
-                        animate={{
-                          pathLength: [0, 1, 1, 1, 0],
-                          opacity: [0, maxOpacity, maxOpacity, maxOpacity, 0],
-                        }}
-                        transition={{
-                          duration: totalDuration,
-                          repeat: Infinity,
-                          ease: "easeInOut",
-                          times: [0, 0.15, fadeStartRatio, 0.9, 1],
-                          delay: connectionDelay,
-                        }}
-                      />
+                      <g key={`conn-${i}`}>
+                        <motion.path
+                          d={d}
+                          stroke={LINK_COLORS[depth]}
+                          strokeWidth={strokeW}
+                          fill="none"
+                          strokeLinecap="round"
+                          initial={{ pathLength: 0, opacity: 0 }}
+                          animate={{ pathLength: 1, opacity: maxOpacity }}
+                          transition={{
+                            pathLength: { duration: 1.6, ease: "easeOut", delay: drawDelay },
+                            opacity: { duration: 1.2, delay: drawDelay },
+                          }}
+                        />
+                        {carriesPacket && (
+                          <motion.path
+                            d={d}
+                            pathLength={1}
+                            stroke={PACKET_COLORS[depth]}
+                            strokeWidth={strokeW * 2.2}
+                            fill="none"
+                            strokeLinecap="round"
+                            /* pathLength=1 normalises the dash units, so the
+                               packet is a 0.08-long dash and the offset is the
+                               fraction of the link it has travelled. It must
+                               run 0.08 -> -1.08: that puts the dash just off
+                               the start at t=0 and fully past the end at t=1,
+                               so it is invisible (not parked mid-link) during
+                               repeatDelay. Linear, or it crawls at both ends
+                               and reads as stuck. */
+                            strokeDasharray="0.08 1"
+                            opacity={Math.max(0.25, 0.75 - depth * 0.12)}
+                            initial={{ strokeDashoffset: 0.08 }}
+                            animate={{ strokeDashoffset: -1.08 }}
+                            transition={{
+                              duration: packetDuration,
+                              repeat: Infinity,
+                              repeatDelay: 2.4 + (i % 6) * 1.1,
+                              ease: "linear",
+                              delay: packetDelay,
+                            }}
+                          />
+                        )}
+                      </g>
                     );
                   })}
                 </g>
               </svg>
 
-              {/* Spore nodes */}
+              {/* Spore nodes: fade in with their shell, then breathe and drift.
+                  Only opacity and transform animate, so every node stays on the
+                  compositor - the old box-shadow keyframes did not. */}
               {spores.map((spore, i) => {
-                // Spore activates when connections reach it (based on wave)
-                const sporeDelay = spore.wave * waveDelay + (i % 4) * 0.15;
-                // Fade timing: center fades first
-                const fadeStartRatio = 0.55 + spore.wave * 0.05;
-                // Spore visibility - always visible, glows when connected
-                const baseOpacity = 0.35 - spore.wave * 0.05;
-                const activeOpacity = 0.6;
+                const sporeDelay = spore.wave * waveDelay + (i % 4) * 0.12;
                 const displaySize = spore.size * 2.5 * sizeScale; // Scale based on screen size
+                const restOpacity = Math.max(0.18, 0.5 - spore.wave * 0.07);
+                const peakOpacity = Math.min(0.95, restOpacity + 0.28);
 
-                // Simplified animation for mobile (no box-shadow animation - very expensive)
-                const mobileAnimate = {
-                  scale: [0.5, 0.5, 1.2, 1, 0.6, 0.5],
-                  opacity: [baseOpacity, baseOpacity, activeOpacity, activeOpacity * 0.8, baseOpacity * 1.1, baseOpacity],
-                };
-                const mobileTimes = [0, 0.1, 0.2, fadeStartRatio, 0.9, 1];
+                // Deterministic drift, a couple of pixels either way.
+                const driftX = (((spore.id * 13) % 7) - 3) * (isMobile ? 0.6 : 1.4);
+                const driftY = (((spore.id * 29) % 5) - 2) * (isMobile ? 0.6 : 1.4);
 
-                // Full animation for desktop
-                const desktopAnimate = {
-                  scale: [0.5, 0.5, 1.3, 1.15, 1.3, 1.15, 1.3, 1, 0.6, 0.5],
-                  opacity: [baseOpacity, baseOpacity, activeOpacity, activeOpacity * 0.9, activeOpacity, activeOpacity * 0.9, activeOpacity, activeOpacity * 0.8, baseOpacity * 1.1, baseOpacity],
-                  boxShadow: [
-                    `0 0 ${displaySize * 0.3}px rgba(99,102,241,0.2)`,
-                    `0 0 ${displaySize * 0.3}px rgba(99,102,241,0.2)`,
-                    `0 0 ${displaySize}px rgba(129,140,248,0.6), 0 0 ${displaySize * 2}px rgba(99,102,241,0.3)`,
-                    `0 0 ${displaySize * 0.7}px rgba(129,140,248,0.45), 0 0 ${displaySize * 1.5}px rgba(99,102,241,0.2)`,
-                    `0 0 ${displaySize}px rgba(129,140,248,0.6), 0 0 ${displaySize * 2}px rgba(99,102,241,0.3)`,
-                    `0 0 ${displaySize * 0.7}px rgba(129,140,248,0.45), 0 0 ${displaySize * 1.5}px rgba(99,102,241,0.2)`,
-                    `0 0 ${displaySize}px rgba(129,140,248,0.6), 0 0 ${displaySize * 2}px rgba(99,102,241,0.3)`,
-                    `0 0 ${displaySize * 0.5}px rgba(129,140,248,0.35)`,
-                    `0 0 ${displaySize * 0.3}px rgba(99,102,241,0.25)`,
-                    `0 0 ${displaySize * 0.3}px rgba(99,102,241,0.2)`,
-                  ],
-                };
-                const desktopTimes = [0, 0.08, 0.15, 0.25, 0.35, 0.45, fadeStartRatio, 0.75, 0.9, 1];
+                const [core, halo] = NODE_COLORS[spore.wave];
 
                 return (
                   <motion.div
@@ -323,17 +389,40 @@ export default function HomePage() {
                       height: displaySize,
                       marginLeft: -displaySize / 2,
                       marginTop: -displaySize / 2,
-                      background: `radial-gradient(circle, rgba(99,102,241,0.8) 0%, rgba(67,56,202,0.4) 50%, transparent 75%)`,
-                      boxShadow: isMobile ? `0 0 ${displaySize * 0.5}px rgba(99,102,241,0.3)` : undefined,
+                      background: `radial-gradient(circle, ${core} 0%, ${halo} 45%, transparent 72%)`,
+                      boxShadow: `0 0 ${displaySize * 0.55}px ${halo}`,
                       zIndex: 6,
                     }}
-                    animate={isMobile ? mobileAnimate : desktopAnimate}
+                    initial={{ opacity: 0, scale: 0.4 }}
+                    animate={{
+                      opacity: [restOpacity, peakOpacity, restOpacity],
+                      scale: [1, 1.12, 1],
+                      x: [0, driftX, 0],
+                      y: [0, driftY, 0],
+                    }}
                     transition={{
-                      duration: totalDuration,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                      times: isMobile ? mobileTimes : desktopTimes,
-                      delay: sporeDelay,
+                      opacity: {
+                        duration: 5 + (spore.id % 5) * 0.8,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                        delay: sporeDelay,
+                      },
+                      scale: {
+                        duration: 6 + (spore.id % 4) * 1.1,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                        delay: sporeDelay,
+                      },
+                      x: {
+                        duration: 15 + (spore.id % 6),
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      },
+                      y: {
+                        duration: 18 + (spore.id % 5),
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      },
                     }}
                   />
                 );
@@ -345,27 +434,73 @@ export default function HomePage() {
         {/* Subtle grid pattern */}
         <div className="absolute inset-0 grid-pattern opacity-20" />
 
+        {/* Film grain - kills gradient banding, adds texture */}
+        <div className="absolute inset-0 noise-overlay" />
+
+        {/* Vignette: darkens the corners so the orbs read as light in the
+            middle distance instead of blobs pinned to the edges. */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_45%,_rgba(4,5,12,0.55)_78%,_rgba(4,5,12,0.85)_100%)]" />
+
         {/* Gradient overlay for depth */}
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0a0a0f]/40 to-[#0a0a0f]/80" />
+        <div className="absolute inset-0 bg-linear-to-b from-transparent via-[#06070d]/40 to-[#06070d]/85" />
       </div>
 
       {/* Content */}
       <div className="relative z-10">
-        {/* Hero Section */}
-        <section className="min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 py-20">
+        {/* Hero Section. `relative` matters: the scroll indicator inside is
+            absolutely positioned, and without it the indicator anchors to the
+            whole content wrapper - i.e. the bottom of the page. */}
+        <section className="relative min-h-svh flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 py-20">
+          {/* Spotlight pool behind the hero copy */}
+          <div className="pointer-events-none absolute left-1/2 top-[38%] w-[min(90vw,900px)] h-[min(60vw,520px)] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgba(129,140,248,0.13),transparent)]" />
+
           <motion.div
             animate="visible"
             className="flex flex-col items-center max-w-5xl mx-auto text-center"
             initial="hidden"
             variants={staggerContainer}
           >
-            {/* Logo */}
+            {/* Eyebrow */}
+            <motion.div className="mb-6 md:mb-8" variants={fadeIn}>
+              <span className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 backdrop-blur-sm">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-60" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-cyan-400" />
+                </span>
+                <span className="font-mono text-[10px] md:text-xs uppercase tracking-[0.2em] text-slate-300">
+                  Software · AI · Networks
+                </span>
+              </span>
+            </motion.div>
+
+            {/* Logo: letters blur in one by one. The gradient fill is
+                white-to-slate, so it reads as lit metal rather than a colour
+                effect; the glow comes from a text-shadow on the container. */}
             <motion.div
               className="flex flex-row items-center justify-center mb-6 md:mb-8"
               variants={scaleIn}
             >
-              <span className="font-mono tracking-[.12em] md:tracking-[.18em] text-4xl md:text-6xl lg:text-7xl font-extrabold text-white">
-                Myceron
+              <span className="sr-only">Myceron</span>
+              <span
+                aria-hidden="true"
+                className="font-mono tracking-[.12em] md:tracking-[.18em] text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold"
+                style={{ textShadow: "0 0 80px rgba(129,140,248,0.35)" }}
+              >
+                {"Myceron".split("").map((ch, i) => (
+                  <motion.span
+                    key={i}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    className="inline-block bg-linear-to-b from-white via-white to-slate-400 bg-clip-text text-transparent"
+                    initial={{ opacity: 0, y: 26, filter: "blur(14px)" }}
+                    transition={{
+                      duration: 0.7,
+                      delay: 0.2 + i * 0.055,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  >
+                    {ch}
+                  </motion.span>
+                ))}
               </span>
             </motion.div>
 
@@ -382,8 +517,8 @@ export default function HomePage() {
 
             {/* Decorative line with glow */}
             <motion.div className="relative mb-8 md:mb-10" variants={fadeIn}>
-              <div className="w-32 md:w-48 h-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent" />
-              <div className="absolute inset-0 w-32 md:w-48 h-px bg-gradient-to-r from-transparent via-indigo-400 to-transparent blur-sm" />
+              <div className="w-32 md:w-48 h-px bg-linear-to-r from-transparent via-indigo-400 to-transparent" />
+              <div className="absolute inset-0 w-32 md:w-48 h-px bg-linear-to-r from-transparent via-cyan-300 to-transparent blur-sm" />
             </motion.div>
 
             {/* Description */}
@@ -401,7 +536,7 @@ export default function HomePage() {
                 measurable outcomes.
               </motion.p>
               <motion.p
-                className="font-mono text-sm md:text-base text-slate-400 leading-relaxed"
+                className="font-mono text-sm md:text-base text-slate-300/80 leading-relaxed"
                 variants={fadeInUp}
               >
                 With deep expertise in scalable infrastructure and a
@@ -410,6 +545,38 @@ export default function HomePage() {
                 delivering AI-powered experiences that turn users into
                 customers.
               </motion.p>
+            </motion.div>
+
+            {/* CTA row */}
+            <motion.div
+              className="flex flex-col sm:flex-row items-center gap-3 md:gap-4 mt-8 md:mt-10"
+              variants={fadeInUp}
+            >
+              <a
+                className="shine-effect group inline-flex items-center gap-2 rounded-lg bg-linear-to-r from-indigo-600 to-indigo-500 px-6 py-3 font-mono text-sm text-white transition-all duration-300 hover:from-indigo-500 hover:to-cyan-500"
+                href="#portfolio"
+              >
+                <span>See our work</span>
+                <svg
+                  className="w-4 h-4 group-hover:translate-y-0.5 transition-transform"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M19 14l-7 7m0 0l-7-7m7 7V3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                  />
+                </svg>
+              </a>
+              <a
+                className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-6 py-3 font-mono text-sm text-slate-200 backdrop-blur-sm transition-colors duration-300 hover:border-cyan-400/30 hover:text-white"
+                href="#contact"
+              >
+                Get in touch
+              </a>
             </motion.div>
 
             {/* Stats/Features - Cards style */}
@@ -478,19 +645,26 @@ export default function HomePage() {
               ].map((stat) => (
                 <motion.div
                   key={stat.label}
-                  className="relative group"
+                  className="group relative transition-transform duration-300 hover:-translate-y-1"
                   variants={fadeInUp}
                 >
-                  <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-purple-500/10 rounded-xl blur-xl group-hover:from-indigo-500/20 group-hover:to-purple-500/20 transition-all duration-500" />
-                  <div className="relative bg-white/[0.03] border border-white/10 rounded-xl p-4 md:p-5 text-center backdrop-blur-sm hover:border-indigo-500/30 transition-colors duration-300">
-                    <div className="text-indigo-400 mb-2 flex justify-center">
-                      {stat.icon}
-                    </div>
-                    <div className="font-mono text-sm md:text-lg font-bold text-white mb-1">
-                      {stat.value}
-                    </div>
-                    <div className="font-mono text-[10px] md:text-xs text-slate-500 uppercase tracking-wider">
-                      {stat.label}
+                  {/* Gradient border: a 1px gradient shell around a solid card.
+                      Sharper than the old blurred-glow-behind approach and
+                      much cheaper than blur-xl. */}
+                  <div className="rounded-2xl bg-linear-to-br from-white/15 via-indigo-500/25 to-cyan-400/25 p-px">
+                    <div className="relative overflow-hidden rounded-[calc(1rem-1px)] bg-[#0a0c16]/85 p-4 md:p-5 text-center backdrop-blur-sm">
+                      <div className="absolute inset-0 bg-[radial-gradient(120px_60px_at_50%_0%,rgba(56,189,248,0.14),transparent)] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                      <div className="relative">
+                        <div className="text-cyan-300 mb-2 flex justify-center">
+                          {stat.icon}
+                        </div>
+                        <div className="font-mono text-sm md:text-lg font-bold text-white mb-1">
+                          {stat.value}
+                        </div>
+                        <div className="font-mono text-[10px] md:text-xs text-slate-400 uppercase tracking-wider">
+                          {stat.label}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </motion.div>
@@ -511,13 +685,13 @@ export default function HomePage() {
               whileInView={{ opacity: 1 }}
             >
               <div className="flex flex-col items-center gap-2">
-                <span className="font-mono text-[10px] text-slate-500 uppercase tracking-widest">
+                <span className="font-mono text-[10px] text-slate-400 uppercase tracking-widest">
                   Scroll
                 </span>
                 <div className="w-5 h-8 border border-slate-700 rounded-full flex justify-center">
                   <motion.div
                     animate={{ y: [0, 12, 0], opacity: [1, 0.2, 1] }}
-                    className="w-1 h-2 bg-indigo-400 rounded-full mt-1.5"
+                    className="w-1 h-2 bg-cyan-400 rounded-full mt-1.5"
                     transition={{ duration: 1.5, repeat: Infinity }}
                   />
                 </div>
@@ -527,9 +701,12 @@ export default function HomePage() {
         </section>
 
         {/* Portfolio Section */}
-        <section className="py-20 md:py-32 px-4 sm:px-6 lg:px-8 relative">
+        <section
+          className="py-20 md:py-32 px-4 sm:px-6 lg:px-8 relative scroll-mt-8"
+          id="portfolio"
+        >
           {/* Section background accent */}
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-indigo-950/10 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-linear-to-b from-transparent via-indigo-950/10 to-transparent pointer-events-none" />
 
           <motion.div
             className="max-w-5xl mx-auto relative"
@@ -546,7 +723,7 @@ export default function HomePage() {
               <h2 className="font-mono text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-4">
                 Portfolio
               </h2>
-              <p className="font-mono text-slate-400 text-sm md:text-base max-w-md mx-auto">
+              <p className="font-mono text-slate-300/80 text-sm md:text-base max-w-md mx-auto">
                 A selection of our work
               </p>
             </motion.div>
@@ -568,14 +745,29 @@ export default function HomePage() {
                 />
               </motion.div>
 
-              {/* Coming Soon Card */}
+              {/* Curb Appeal Designer Card */}
               <motion.div variants={scaleIn}>
                 <PortfolioCard
-                  description="New project in development."
-                  image="/gd.jpeg"
-                  status="coming"
-                  tags={["Coming Soon"]}
-                  title="New Project"
+                  description="AI curb appeal reports for homeowners and agents. One photo of the front of a house returns ranked improvements with real cost estimates, rendered on the house itself."
+                  href="https://curbappealdesigner.com"
+                  image="/cad.jpeg"
+                  status="live"
+                  tags={["Generative AI", "Real Estate", "SaaS"]}
+                  title="Curbappealdesigner.com"
+                />
+              </motion.div>
+
+              {/* Network Automation Services Card */}
+              <motion.div className="lg:col-span-2" variants={scaleIn}>
+                <ServiceCard
+                  description="Consulting and engineering support for service provider and enterprise networks. Automation, orchestration and systems integration work, from proof of concept through to something you can run in production, plus long-term support for what we build."
+                  tags={[
+                    "Network Automation",
+                    "Orchestration",
+                    "Integration",
+                    "Support & Consulting",
+                  ]}
+                  title="Network Automation & Support"
                 />
               </motion.div>
             </motion.div>
@@ -583,7 +775,10 @@ export default function HomePage() {
         </section>
 
         {/* CTA Section */}
-        <section className="py-16 md:py-24 px-4 sm:px-6 lg:px-8 relative">
+        <section
+          className="py-16 md:py-24 px-4 sm:px-6 lg:px-8 relative scroll-mt-8"
+          id="contact"
+        >
           <motion.div
             className="max-w-2xl mx-auto text-center"
             initial="hidden"
@@ -591,18 +786,18 @@ export default function HomePage() {
             whileInView="visible"
           >
             <motion.div
-              className="relative bg-gradient-to-br from-indigo-950/20 to-slate-950/50 border border-indigo-500/10 rounded-2xl p-8 md:p-10 backdrop-blur-sm"
+              className="relative bg-linear-to-br from-indigo-950/20 to-slate-950/50 border border-indigo-500/10 rounded-2xl p-8 md:p-10 backdrop-blur-sm"
               variants={scaleIn}
             >
               <div className="relative">
                 <h3 className="font-mono text-xl md:text-2xl font-bold text-white mb-3">
                   Get in Touch
                 </h3>
-                <p className="font-mono text-slate-400 text-sm mb-6 max-w-md mx-auto">
+                <p className="font-mono text-slate-300/80 text-sm mb-6 max-w-md mx-auto">
                   Interested in working together? We&apos;d like to hear from you.
                 </p>
-                <Link
-                  className="inline-flex items-center gap-2 font-mono text-sm bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-lg transition-all duration-300 group"
+                <a
+                  className="inline-flex items-center gap-2 font-mono text-sm bg-linear-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-cyan-500 text-white px-5 py-2.5 rounded-lg transition-all duration-300 group"
                   href="mailto:myceron@myceron.com"
                 >
                   <span>Contact Us</span>
@@ -619,7 +814,7 @@ export default function HomePage() {
                       strokeWidth={2}
                     />
                   </svg>
-                </Link>
+                </a>
               </div>
             </motion.div>
           </motion.div>
@@ -656,16 +851,119 @@ export default function HomePage() {
                 className="flex items-center gap-4"
                 variants={fadeInUp}
               >
-                <Link
-                  className="font-mono text-slate-400 hover:text-indigo-400 transition-colors text-sm"
+                <a
+                  className="font-mono text-slate-400 hover:text-cyan-300 transition-colors text-sm"
                   href="mailto:myceron@myceron.com"
                 >
                   myceron@myceron.com
-                </Link>
+                </a>
               </motion.div>
             </motion.div>
           </motion.div>
         </footer>
+      </div>
+    </div>
+  );
+}
+
+interface ServiceCardProps {
+  title: string;
+  description: string;
+  tags: string[];
+}
+
+/**
+ * Services rather than a product: no screenshot to show, so the card carries a
+ * node-graph motif instead of the image slot PortfolioCard uses.
+ */
+function ServiceCard({ title, description, tags }: ServiceCardProps) {
+  return (
+    <div className="relative group rounded-2xl overflow-hidden transition-all duration-500 h-full">
+      <div className="absolute inset-0 bg-linear-to-br from-slate-900/90 to-slate-950/90" />
+      <div className="absolute inset-0 rounded-2xl border border-white/5 group-hover:border-cyan-400/30 transition-colors duration-500" />
+      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+        <div className="absolute inset-0 bg-linear-to-br from-indigo-500/12 to-cyan-500/12" />
+      </div>
+
+      <div className="relative p-6 md:p-7 flex flex-col md:flex-row md:items-center gap-6 md:gap-8">
+        <div className="flex-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-3">
+            <h3 className="font-mono text-lg sm:text-xl md:text-2xl font-bold text-white min-w-0 break-words">
+              {title}
+            </h3>
+            <div className="flex items-center gap-1.5 bg-cyan-500/10 border border-cyan-400/25 rounded-full px-2 py-0.5">
+              <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full" />
+              <span className="font-mono text-[10px] text-cyan-300 uppercase">
+                Services
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2 mb-5">
+            {tags.map((tag) => (
+              <span
+                key={tag}
+                className="font-mono text-[10px] md:text-xs px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          <p className="font-mono text-sm leading-relaxed text-slate-300/80 mb-5">
+            {description}
+          </p>
+
+          <a
+            className="inline-flex items-center gap-2 font-mono text-sm text-cyan-300 hover:text-cyan-200 transition-colors group/link"
+            href="mailto:myceron@myceron.com?subject=Network%20automation%20enquiry"
+          >
+            <span>Talk to us</span>
+            <svg
+              className="w-4 h-4 group-hover/link:translate-x-0.5 transition-transform"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M17 8l4 4m0 0l-4 4m4-4H3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+              />
+            </svg>
+          </a>
+        </div>
+
+        {/* Node-graph motif, echoing the mycelium network in the hero */}
+        <div className="hidden md:block shrink-0 w-48 lg:w-60">
+          <svg
+            aria-hidden="true"
+            className="w-full h-auto text-cyan-400/60"
+            viewBox="0 0 120 100"
+          >
+            <g stroke="currentColor" strokeWidth={0.7} opacity={0.5}>
+              <path d="M20 20 L60 50 L100 20 M20 80 L60 50 L100 80 M20 20 L20 80 M100 20 L100 80 M60 50 L60 12 M60 50 L60 88" />
+            </g>
+            {[
+              [60, 50, 4],
+              [20, 20, 3],
+              [100, 20, 3],
+              [20, 80, 3],
+              [100, 80, 3],
+              [60, 12, 2.2],
+              [60, 88, 2.2],
+            ].map(([cx, cy, r]) => (
+              <circle
+                key={`${cx}-${cy}`}
+                cx={cx}
+                cy={cy}
+                fill="currentColor"
+                r={r}
+              />
+            ))}
+          </svg>
+        </div>
       </div>
     </div>
   );
@@ -700,39 +998,43 @@ function PortfolioCard({
       <div
         className={`absolute inset-0 ${
           isLive
-            ? "bg-gradient-to-br from-slate-900/90 to-slate-950/90"
+            ? "bg-linear-to-br from-slate-900/90 to-slate-950/90"
             : "bg-slate-900/50"
         }`}
       />
 
       {/* Border glow on hover */}
       {isLive && (
-        <div className="absolute inset-0 rounded-2xl border border-white/5 group-hover:border-indigo-500/30 transition-colors duration-500" />
+        <div className="absolute inset-0 rounded-2xl border border-white/5 group-hover:border-cyan-400/30 transition-colors duration-500" />
       )}
 
       {/* Hover glow effect */}
       {isLive && (
         <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-          <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-purple-500/10" />
+          <div className="absolute inset-0 bg-linear-to-br from-indigo-500/12 to-cyan-500/12" />
         </div>
       )}
 
       <div className="relative p-6 md:p-7 flex flex-col h-full">
         {/* Header */}
         <div className="flex items-start justify-between mb-4">
-          <div className="flex-1">
-            <div className="flex items-center gap-3 mb-3">
+          {/* min-w-0 + flex-wrap + break-words: a title like
+              "Curbappealdesigner.com" is a single unbreakable token, so
+              without all three it pushes itself and the Live pill straight
+              through the right edge of the card on narrow screens. */}
+          <div className="flex-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-3">
               <h3
-                className={`font-mono text-xl md:text-2xl font-bold ${
+                className={`font-mono text-lg sm:text-xl md:text-2xl font-bold min-w-0 break-words ${
                   isLive ? "text-white" : "text-slate-600 blur-[2px]"
                 }`}
               >
                 {title}
               </h3>
               {isLive && (
-                <div className="flex items-center gap-1.5 bg-indigo-500/10 border border-indigo-500/20 rounded-full px-2 py-0.5">
-                  <span className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-pulse" />
-                  <span className="font-mono text-[10px] text-indigo-400 uppercase">
+                <div className="flex items-center gap-1.5 bg-cyan-500/10 border border-cyan-400/25 rounded-full px-2 py-0.5">
+                  <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-pulse" />
+                  <span className="font-mono text-[10px] text-cyan-300 uppercase">
                     Live
                   </span>
                 </div>
@@ -757,8 +1059,8 @@ function PortfolioCard({
 
         {/* Description */}
         <p
-          className={`font-mono text-sm leading-relaxed mb-5 flex-grow ${
-            isLive ? "text-slate-400" : "text-slate-700 blur-[2px]"
+          className={`font-mono text-sm leading-relaxed mb-5 grow ${
+            isLive ? "text-slate-300/80" : "text-slate-700 blur-[2px]"
           }`}
         >
           {description}
@@ -770,7 +1072,8 @@ function PortfolioCard({
             isLive ? "" : "blur-md opacity-30"
           }`}
         >
-          <Image
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             alt={title}
             className={`w-full h-44 md:h-52 object-cover transition-transform duration-700 ${
               isLive ? "group-hover:scale-105" : ""
@@ -778,7 +1081,7 @@ function PortfolioCard({
             src={image}
           />
           {isLive && (
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-linear-to-t from-slate-950/80 via-transparent to-transparent" />
           )}
 
           {/* Visit CTA overlay */}
@@ -811,14 +1114,14 @@ function PortfolioCard({
 
   if (isLive && href) {
     return (
-      <Link
+      <a
         className="block h-full"
         href={href}
         rel="noopener noreferrer"
         target="_blank"
       >
         {cardContent}
-      </Link>
+      </a>
     );
   }
 

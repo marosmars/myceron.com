@@ -1,6 +1,14 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+/* Tailwind 4 is CSS-first: what used to live in tailwind.config.js goes here.
+   Dark is forced on <html class="dark">, so the variant follows the class
+   rather than the OS preference. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}
 
 /* Smooth scrolling */
 html {
@@ -25,21 +33,59 @@ html {
   background: rgba(99, 102, 241, 0.7);
 }
 
-/* Animated gradient background */
-@keyframes pulse-glow {
-  0%, 100% {
-    opacity: 0.3;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.5;
-    transform: scale(1.02);
+/*
+ * Ambient orbs.
+ *
+ * These used to be solid colour circles under a blur-[150px] filter. A filter
+ * that wide is one of the most expensive things you can ask a phone GPU for,
+ * and it still banded on dark backgrounds. A radial-gradient paints the same
+ * shape with a smoother falloff and no filter at all.
+ *
+ * Each orb also drifts on its own period, so the background never pulses in
+ * lockstep the way four copies of one 6s animation did.
+ */
+.orb {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transform: translateZ(0);
+}
+
+@keyframes orb-drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.75; }
+  50%      { transform: translate3d(4%, 3%, 0) scale(1.08); opacity: 1; }
+}
+
+@keyframes orb-drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); opacity: 0.65; }
+  50%      { transform: translate3d(-5%, 4%, 0) scale(1); opacity: 0.95; }
+}
+
+@keyframes orb-drift-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.6; }
+  50%      { transform: translate3d(3%, -4%, 0) scale(1.1); opacity: 0.9; }
+}
+
+.orb-a { animation: orb-drift-a 26s ease-in-out infinite; }
+.orb-b { animation: orb-drift-b 34s ease-in-out infinite; }
+.orb-c { animation: orb-drift-c 30s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-a,
+  .orb-b,
+  .orb-c {
+    animation: none;
   }
 }
 
-/* Utility classes for animations */
-.animate-pulse-glow {
-  animation: pulse-glow 6s ease-in-out infinite;
+/* Film grain: a tiled SVG turbulence texture. At 5% opacity it reads as
+   texture rather than noise, and it kills the banding that smooth radial
+   gradients produce on dark backgrounds. */
+.noise-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.05;
+  mix-blend-mode: overlay;
 }
 
 /* Glassmorphism effect */
@@ -57,12 +103,10 @@ html {
   border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-/* Gradient text - Blue/Indigo theme */
+/* Tagline. Deliberately one flat colour: the background behind it is already
+   a moving gradient, and a gradient on top of that fought with it. */
 .gradient-text {
-  background: linear-gradient(135deg, #6366f1, #818cf8, #a5b4fc);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #a5b4fc;
 }
 
 .gradient-text-blue {
@@ -75,8 +119,8 @@ html {
 /* Grid pattern */
 .grid-pattern {
   background-image:
-    linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+    linear-gradient(rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
   background-size: 60px 60px;
 }
 
