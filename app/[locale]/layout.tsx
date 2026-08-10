@@ -1,8 +1,6 @@
 import "@/styles/globals.css";
 import { Metadata } from "next";
 
-import { Providers } from "./providers";
-
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/700.css";
 import "@fontsource/ibm-plex-mono/400.css";
@@ -24,12 +22,12 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // The site is permanently dark: <html className="dark"> is hardcoded in the
+  // root layout and nothing ever toggles it, so there is no theme provider.
   return (
-    <Providers>
-      <div>
-        <main className="dark flex flex-col">{children}</main>
-        <footer className="w-full flex items-center justify-center" />
-      </div>
-    </Providers>
+    <div>
+      <main className="flex flex-col">{children}</main>
+      <footer className="w-full flex items-center justify-center" />
+    </div>
   );
 }
