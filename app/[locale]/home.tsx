@@ -733,6 +733,20 @@ export default function HomePage() {
               className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8"
               variants={staggerContainer}
             >
+              {/* Network Automation Services Card */}
+              <motion.div className="lg:col-span-2" variants={scaleIn}>
+                <ServiceCard
+                  description="Consulting and engineering support for service provider and enterprise networks. Automation, orchestration and systems integration work, from proof of concept through to something you can run in production, plus long-term support for what we build."
+                  tags={[
+                    "Network Automation",
+                    "Orchestration",
+                    "Integration",
+                    "Support & Consulting",
+                  ]}
+                  title="Network Automation & Support"
+                />
+              </motion.div>
+
               {/* Garden Designer Card */}
               <motion.div variants={scaleIn}>
                 <PortfolioCard
@@ -745,29 +759,15 @@ export default function HomePage() {
                 />
               </motion.div>
 
-              {/* Curb Appeal Designer Card */}
+              {/* Inside the Lines Card */}
               <motion.div variants={scaleIn}>
                 <PortfolioCard
-                  description="AI curb appeal reports for homeowners and agents. One photo of the front of a house returns ranked improvements with real cost estimates, rendered on the house itself."
-                  href="https://curbappealdesigner.com"
-                  image="/cad.jpeg"
+                  description="Android app that turns any photo into a printable coloring page. The drawing model runs entirely on the phone: no uploads, no cloud, no ads."
+                  href="/insidethelines/"
+                  image="/itl.jpeg"
                   status="live"
-                  tags={["Generative AI", "Real Estate", "SaaS"]}
-                  title="Curbappealdesigner.com"
-                />
-              </motion.div>
-
-              {/* Network Automation Services Card */}
-              <motion.div className="lg:col-span-2" variants={scaleIn}>
-                <ServiceCard
-                  description="Consulting and engineering support for service provider and enterprise networks. Automation, orchestration and systems integration work, from proof of concept through to something you can run in production, plus long-term support for what we build."
-                  tags={[
-                    "Network Automation",
-                    "Orchestration",
-                    "Integration",
-                    "Support & Consulting",
-                  ]}
-                  title="Network Automation & Support"
+                  tags={["On-device AI", "Android", "Privacy"]}
+                  title="Inside the Lines"
                 />
               </motion.div>
             </motion.div>
