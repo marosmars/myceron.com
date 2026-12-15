@@ -12,7 +12,9 @@ export default function RootLayout({
 }) {
   return (
     <html className="dark" lang="en" suppressHydrationWarning>
-      <head />
+      <head>
+        <meta name="p:domain_verify" content="0111fb7944123ee9914a08806d7f9579" />
+      </head>
       <body>
         <div>
           <main>{children}</main>
